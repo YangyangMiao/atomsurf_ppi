@@ -52,7 +52,7 @@ def rmsd_score(r):
 
 
 class CompactPool:
-    """Memory-mapped view of one split's candidate pool (see compact_pools.py).
+    """Memory-mapped view of one split's candidate pool (see pools/compact.py).
 
     Everything is mmapped rather than loaded: the pickles hold ~16.3M candidate dicts, whose pure
     Python object overhead alone is several GB, and CPython refcounting writes to them, so the
@@ -81,7 +81,7 @@ class CompactPool:
             self.keys = self.keys[:limit_cases]
 
     def cand(self, k):
-        """One candidate as the dict pool_data.build_candidate expects."""
+        """One candidate as the dict features.build_candidate expects."""
         c = {'patchA': np.asarray(self.flatA[self.offA[k]:self.offA[k + 1]]),
              'bset': np.asarray(self.flatB[self.offB[k]:self.offB[k + 1]]),
              'R': np.asarray(self.R[k]), 't': np.asarray(self.t[k]),

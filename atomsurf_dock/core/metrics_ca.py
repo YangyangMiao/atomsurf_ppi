@@ -11,9 +11,9 @@ because Complex RMSD optimally superposes the whole predicted complex onto the t
 rigid-body error is absorbed and what remains is spread across both partners. Comparing our
 numbers against published Complex/Interface RMSD without converting is meaningless.
 
-Metric code is imported from atomsurf_ppi_figure/stage2/rerank_feat_cos_sim.py (itself taken
-unmodified from analyze_docking_metrics_pinder.py), so this matches the convention already used
-for the PINDER tables: `coords_moved = coords @ rotation + translation`, no transpose.
+Metrics come from `core.capri`, which wraps the same point_cloud.py implementation used for
+the PINDER tables, so the convention matches: `coords_moved = coords @ rotation + translation`,
+no transpose.
 """
 import os
 import sys
@@ -22,7 +22,8 @@ import argparse
 import numpy as np
 
 from ..paths import DB5_STRUCTURES as _DB5
-from rerank_feat_cos_sim import load_holo_coords, evaluate_metrics
+from .capri import evaluate_metrics
+from .structures import load_holo_coords
 
 PDB_DIR = _DB5
 

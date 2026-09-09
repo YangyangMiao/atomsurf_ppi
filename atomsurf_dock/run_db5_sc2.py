@@ -33,34 +33,10 @@ import zlib
 
 import h5py
 import numpy as np
-from pyquaternion import Quaternion
 
-from core.bidirg import N_FIXED, N_SEEDS, generate_pool
+from core.bidirg import (N_FIXED, N_SEEDS, generate_pool, load_case,
+                         shoemake_rotation)
 from core.geometry import geodesic_neighbors
-
-
-def shoemake_rotation(rng):
-    """Uniformly distributed rotation, drawn from a seeded generator."""
-    r1, r2, r3 = rng.random(3)
-    return Quaternion(np.sqrt(1.0 - r1) * np.sin(2 * np.pi * r2),
-                      np.sqrt(1.0 - r1) * np.cos(2 * np.pi * r2),
-                      np.sqrt(r1) * np.sin(2 * np.pi * r3),
-                      np.sqrt(r1) * np.cos(2 * np.pi * r3)).rotation_matrix
-
-
-def load_case(h5_path, key):
-    with h5py.File(h5_path, 'r', swmr=True, libver='latest') as h5:
-        g = h5[key]
-        f64 = lambda p: np.asarray(g[p], dtype=np.float64)
-        return dict(
-            verts_A=f64('surface/A/verts'), normals_A=f64('surface/A/vnormals'),
-            verts_B=f64('surface/B/verts'), normals_B=f64('surface/B/vnormals'),
-            emb_A=f64('surface/A/emb'), inv_emb_A=f64('surface/A/inv_emb'),
-            emb_B=f64('surface/B/emb'), inv_emb_B=f64('surface/B/inv_emb'),
-            site_A=1 / (1 + np.exp(-f64('surface/A/site_pred').ravel())),
-            site_B=1 / (1 + np.exp(-f64('surface/B/site_pred').ravel())),
-            pair_logit=np.asarray(g['pair/surface_pair_logit'], dtype=np.float32),
-        )
 
 
 def run_one(task):

@@ -9,7 +9,6 @@ import os
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ.setdefault(_v, '1')
 
-import sys
 import pickle
 import argparse
 import numpy as np
@@ -17,15 +16,13 @@ import h5py
 import torch
 import multiprocessing as mp
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
 from ..paths import DB5_PAIR_H5, CHECKPOINT_DIR, POOL_DIR
 from . import features as PD
 from ..core import bidirg as RD
 from .model import PoseSelector
-from rerank_feat_cos_sim import load_holo_coords, evaluate_metrics
-from eval_db5_ca_metrics import key_to_pdbs
+from ..core.capri import evaluate_metrics
+from ..core.structures import load_holo_coords
+from ..core.metrics_ca import key_to_pdbs
 
 METRICS = ('complex_rmsd', 'interface_rmsd', 'dockq')
 ORD = {'incorrect': 0, 'acceptable': 1, 'medium': 2, 'high': 3}

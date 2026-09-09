@@ -375,3 +375,48 @@ def generate_pool(case: Dict,
                 cands.append(c)
 
     return best, best_T, cands
+
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+
+def load_case(h5_path: str, key: str) -> Dict:
+    """Read one pair's prediction group into the dict generate_pool expects.
+
+    This is the canonical input format: the surface mesh and, per vertex, the two
+    complementarity embeddings, the site probability, and the pair matrix. Nothing
+    downstream reads structure files.
+    """
+    import h5py
+    with h5py.File(h5_path, 'r', swmr=True, libver='latest') as h5:
+        g = h5[key]
+        f64 = lambda p: np.asarray(g[p], dtype=np.float64)
+        sig = lambda x: 1.0 / (1.0 + np.exp(-x))
+        return dict(
+            verts_A=f64('surface/A/verts'), normals_A=f64('surface/A/vnormals'),
+            verts_B=f64('surface/B/verts'), normals_B=f64('surface/B/vnormals'),
+            emb_A=f64('surface/A/emb'), inv_emb_A=f64('surface/A/inv_emb'),
+            emb_B=f64('surface/B/emb'), inv_emb_B=f64('surface/B/inv_emb'),
+            site_A=sig(f64('surface/A/site_pred').ravel()),
+            site_B=sig(f64('surface/B/site_pred').ravel()),
+            pair_logit=np.asarray(g['pair/surface_pair_logit'], dtype=np.float32),
+            node_pos_A=f64('graph/A/node_pos'), node_pos_B=f64('graph/B/node_pos'),
+        )
+
+
+def shoemake_rotation(rng) -> np.ndarray:
+    """A uniformly distributed rotation drawn from a SEEDED generator.
+
+     draws from NumPy's unseeded global legacy
+    RNG. Using it made every invocation a different benchmark instance -- ten of
+    twenty DB5 cases moved between two runs of identical code, by up to 3.2 A,
+    which silently invalidated a whole parameter sweep. Shoemake's construction is
+    reproduced here so the distribution is unchanged and the instance is fixed.
+    """
+    from pyquaternion import Quaternion
+    r1, r2, r3 = rng.random(3)
+    return Quaternion(np.sqrt(1.0 - r1) * np.sin(2 * np.pi * r2),
+                      np.sqrt(1.0 - r1) * np.cos(2 * np.pi * r2),
+                      np.sqrt(r1) * np.sin(2 * np.pi * r3),
+                      np.sqrt(r1) * np.cos(2 * np.pi * r3)).rotation_matrix

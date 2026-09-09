@@ -1,6 +1,6 @@
 """Add the point-cloud (surface-vertex ligand) RMSD to the already-compacted pools.
 
-`compact_pools.py` stored complex/interface RMSD, DockQ and the CAPRI flag but not the
+`pools/compact.py` stored complex/interface RMSD, DockQ and the CAPRI flag but not the
 point-cloud RMSD the generator computes. Rather than redo the whole compaction, walk the pickles
 again in the same order and append one array; the index is unchanged, so the new file lines up
 with everything else by construction. That ordering assumption is checked, not assumed.
